@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <!-- ========================================
+         MÉTADONNÉES ET CONFIGURATION
+         ========================================
+    ======================================== -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cahier des charges complet pour créer une application de gestion de produits en MVC PHP PDO - Formation MODE 83">
+    <meta name="keywords" content="PHP, MVC, PDO, Cahier des charges, Formation, MODE 83, DWWM">
+    <meta name="author" content="MODE 83">
+    
+    <title>Cahier des charges - Application MVC PHP PDO | MODE 83</title>
+
+    <link rel="shortcut icon" href="images/dwwm-2025-illustration.svg" type="image/x-icon">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ========================================
+           VARIABLES CSS
+        ======================================== */
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5568d3;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --dark-bg: #0f172a;
+            --dark-surface: #1e293b;
+            --light-text: #f1f5f9;
+            --muted-text: #94a3b8;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            
+            --font-display: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-code: 'Fira Code', monospace;
+            
+            --border-radius: 16px;
+            --spacing-unit: 1rem;
+            
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.2);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+        }
+        
+        /* ========================================
+           STYLES DE BASE
+        ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            background: var(--dark-bg);
+            color: var(--light-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
+            position: relative;
+        }
+        
+        /* ========================================
+           FOND ANIMÉ
+        ======================================== */
+        .background-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, 
+                var(--dark-bg) 0%, 
+                #1a2942 50%, 
+                var(--dark-bg) 100%);
+            overflow: hidden;
+        }
+        
+        .background-gradient::before,
+        .background-gradient::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        .background-gradient::before {
+            width: 500px;
+            height: 500px;
+            background: var(--primary-color);
+            top: -250px;
+            left: -250px;
+        }
+        
+        .background-gradient::after {
+            width: 400px;
+            height: 400px;
+            background: var(--secondary-color);
+            bottom: -200px;
+            right: -200px;
+            animation-delay: -10s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(100px, -100px) scale(1.1); }
+            66% { transform: translate(-50px, 100px) scale(0.9); }
+        }
+        
+        /* ========================================
+           HERO SECTION
+        ======================================== */
+        .hero-section {
+            padding: calc(var(--spacing-unit) * 4) var(--spacing-unit);
+            text-align: center;
+            background: linear-gradient(180deg, 
+                rgba(102, 126, 234, 0.1) 0%, 
+                transparent 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.75rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: calc(var(--spacing-unit) * 1.5);
+            background: linear-gradient(135deg, 
+                var(--primary-color) 0%, 
+                var(--accent-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(0.9rem, 2vw, 1.25rem);
+            color: var(--muted-text);
+            max-width: 800px;
+            margin: 0 auto calc(var(--spacing-unit) * 2);
+            line-height: 1.8;
+        }
+        
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.25rem;
+            background: var(--glass-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .hero-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-color);
+        }
+        
+        .project-icon {
+            font-size: 4rem;
+            margin: 1.5rem 0;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+        
+        /* ========================================
+           CONTENEUR PRINCIPAL
+        ======================================== */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: calc(var(--spacing-unit) * 2) var(--spacing-unit);
+        }
+        
+        /* ========================================
+           CARTES
+        ======================================== */
+        .info-card {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: calc(var(--spacing-unit) * 2);
+            margin-bottom: calc(var(--spacing-unit) * 2);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-md);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .info-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, 
+                var(--primary-color) 0%, 
+                var(--secondary-color) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .info-card:hover::before {
+            opacity: 1;
+        }
+        
+        .info-card h2,
+        .info-card h3 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            margin-bottom: var(--spacing-unit);
+            color: var(--light-text);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .info-card h2 {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+        }
+        
+        .info-card h3 {
+            font-size: clamp(1.25rem, 3vw, 1.75rem);
+        }
+        
+        .info-card h2 i,
+        .info-card h3 i {
+            color: var(--primary-color);
+            font-size: 1.2em;
+        }
+        
+        /* ========================================
+           BADGES
+        ======================================== */
+        .badge-custom {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: clamp(0.7rem, 1.5vw, 0.8rem);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .badge-essential {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+        }
+        
+        .badge-important {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-color);
+            border: 1px solid var(--warning-color);
+        }
+        
+        .badge-optional {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--info-color);
+            border: 1px solid var(--info-color);
+        }
+        
+        .badge-bonus {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+        
+        /* ========================================
+           LISTES
+        ======================================== */
+        .custom-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .custom-list li {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 0.75rem;
+            color: var(--muted-text);
+            font-size: clamp(0.875rem, 2vw, 1rem);
+        }
+        
+        .custom-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .checklist li {
+            position: relative;
+            padding-left: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--muted-text);
+            font-size: clamp(0.875rem, 2vw, 1rem);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .checklist li::before {
+            content: '☐';
+            position: absolute;
+            left: 0;
+            font-size: 1.5em;
+            color: var(--primary-color);
+            transition: all 0.3s ease;
+        }
+        
+        .checklist li:hover {
+            color: var(--light-text);
+        }
+        
+        .checklist li.checked {
+            color: var(--success-color);
+            text-decoration: line-through;
+        }
+        
+        .checklist li.checked::before {
+            content: '☑';
+            color: var(--success-color);
+        }
+        
+        /* ========================================
+           BLOCS DE CODE
+        ======================================== */
+        .code-block {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: var(--font-code);
+            font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+            color: var(--primary-color);
+            margin: 1rem 0;
+            position: relative;
+            overflow-x: auto;
+            max-width: 100%;
+        }
+        
+        .file-tree {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-family: var(--font-code);
+            font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+            margin: 1.5rem 0;
+            line-height: 1.8;
+        }
+        
+        .file-tree .folder {
+            color: var(--warning-color);
+            font-weight: 600;
+        }
+        
+        .file-tree .file {
+            color: var(--info-color);
+        }
+        
+        .file-tree .indent {
+            margin-left: 1.5rem;
+        }
+        
+        /* ========================================
+           ALERTES
+        ======================================== */
+        .alert-custom {
+            background: linear-gradient(135deg, 
+                rgba(102, 126, 234, 0.1) 0%, 
+                rgba(102, 126, 234, 0.05) 100%);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+            display: flex;
+            gap: 1rem;
+            align-items: start;
+        }
+        
+        .alert-custom i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .alert-custom-content {
+            flex: 1;
+        }
+        
+        .alert-custom h4 {
+            color: var(--primary-color);
+            font-family: var(--font-display);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: clamp(1rem, 2vw, 1.125rem);
+        }
+        
+        .alert-custom p {
+            color: var(--muted-text);
+            margin: 0;
+            line-height: 1.6;
+            font-size: clamp(0.875rem, 2vw, 1rem);
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, 
+                rgba(16, 185, 129, 0.1) 0%, 
+                rgba(16, 185, 129, 0.05) 100%);
+            border-left-color: var(--success-color);
+        }
+        
+        .alert-success i,
+        .alert-success h4 {
+            color: var(--success-color);
+        }
+        
+        .alert-warning {
+            background: linear-gradient(135deg, 
+                rgba(245, 158, 11, 0.1) 0%, 
+                rgba(245, 158, 11, 0.05) 100%);
+            border-left-color: var(--warning-color);
+        }
+        
+        .alert-warning i,
+        .alert-warning h4 {
+            color: var(--warning-color);
+        }
+        
+        /* ========================================
+           GRILLE DE FONCTIONNALITÉS
+        ======================================== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .feature-item {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+        }
+        
+        .feature-item:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+        
+        .feature-item h4 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--light-text);
+            font-size: clamp(1rem, 2vw, 1.25rem);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .feature-item p {
+            color: var(--muted-text);
+            font-size: clamp(0.875rem, 2vw, 1rem);
+        }
+        
+        /* ========================================
+           TIMELINE
+        ======================================== */
+        .timeline-container {
+            position: relative;
+            padding-left: clamp(1rem, 5vw, 3rem);
+            margin: 2rem 0;
+        }
+        
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, 
+                var(--primary-color) 0%, 
+                var(--secondary-color) 100%);
+            border-radius: 2px;
+        }
+        
+        .timeline-step {
+            position: relative;
+            margin-bottom: calc(var(--spacing-unit) * 3);
+            opacity: 0;
+            transform: translateX(-30px);
+            animation: slideInLeft 0.6s ease-out forwards;
+        }
+        
+        .timeline-step:nth-child(1) { animation-delay: 0.1s; }
+        .timeline-step:nth-child(2) { animation-delay: 0.2s; }
+        .timeline-step:nth-child(3) { animation-delay: 0.3s; }
+        .timeline-step:nth-child(4) { animation-delay: 0.4s; }
+        .timeline-step:nth-child(5) { animation-delay: 0.5s; }
+        .timeline-step:nth-child(6) { animation-delay: 0.6s; }
+        .timeline-step:nth-child(7) { animation-delay: 0.7s; }
+        .timeline-step:nth-child(8) { animation-delay: 0.8s; }
+        
+        @keyframes slideInLeft {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .step-number {
+            position: absolute;
+            left: clamp(-2.25rem, -6vw, -3.5rem);
+            top: 0;
+            width: clamp(2rem, 5vw, 3rem);
+            height: clamp(2rem, 5vw, 3rem);
+            background: linear-gradient(135deg, 
+                var(--primary-color) 0%, 
+                var(--secondary-color) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: clamp(0.875rem, 2vw, 1.125rem);
+            color: white;
+            box-shadow: 0 0 0 4px var(--dark-bg), 
+                        0 0 0 5px var(--primary-color);
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-step:hover .step-number {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 4px var(--dark-bg), 
+                        0 0 0 5px var(--primary-color),
+                        0 0 20px var(--primary-color);
+        }
+        
+        .step-content {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: calc(var(--spacing-unit) * 1.5);
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-step:hover .step-content {
+            transform: translateX(8px);
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .step-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+            font-weight: 600;
+            color: var(--light-text);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* ========================================
+           TABLEAU
+        ======================================== */
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 1.5rem 0;
+            background: var(--glass-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+        
+        .custom-table thead {
+            background: linear-gradient(135deg, 
+                var(--primary-color) 0%, 
+                var(--secondary-color) 100%);
+        }
+        
+        .custom-table th {
+            padding: 1rem;
+            text-align: left;
+            font-family: var(--font-display);
+            font-weight: 600;
+            color: white;
+            font-size: clamp(0.875rem, 2vw, 1rem);
+        }
+        
+        .custom-table td {
+            padding: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--muted-text);
+            font-size: clamp(0.875rem, 2vw, 1rem);
+        }
+        
+        .custom-table tbody tr {
+            transition: background 0.3s ease;
+        }
+        
+        .custom-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        /* ========================================
+           FOOTER
+        ======================================== */
+        .footer {
+            margin-top: calc(var(--spacing-unit) * 4);
+            padding: calc(var(--spacing-unit) * 3) 0;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(180deg, 
+                transparent 0%, 
+                rgba(102, 126, 234, 0.05) 100%);
+        }
+        
+        .footer p {
+            color: var(--muted-text);
+            font-size: clamp(0.875rem, 2vw, 1rem);
+            margin-bottom: 1rem;
+        }
+        
+        /* ========================================
+           BOUTON RETOUR EN HAUT
+        ======================================== */
+        .scroll-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, 
+                var(--primary-color) 0%, 
+                var(--secondary-color) 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .scroll-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .scroll-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* ========================================
+           BARRE DE PROGRESSION
+        ======================================== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                var(--primary-color) 0%, 
+                var(--secondary-color) 100%);
+            z-index: 9999;
+            transition: width 0.1s ease;
+        }
+        
+        /* ========================================
+           DIAGRAMME MVC
+        ======================================== */
+        .mvc-diagram {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 2rem 0;
+            backdrop-filter: blur(20px);
+        }
+        
+        .mvc-component {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .mvc-component:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .mvc-component h4 {
+            color: var(--primary-color);
+            font-family: var(--font-display);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .mvc-arrow {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin: 1rem 0;
+        }
+        
+        /* ========================================
+           STATS CARD
+        ======================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+        
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--muted-text);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* ========================================
+           RESPONSIVE
+        ======================================== */
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: calc(var(--spacing-unit) * 3) var(--spacing-unit);
+            }
+            
+            .timeline-container {
+                padding-left: 2rem;
+            }
+            
+            .step-number {
+                left: -2rem;
+                width: 2.5rem;
+                height: 2.5rem;
+            }
+            
+            .features-grid,
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .scroll-to-top {
+                bottom: 1.5rem;
+                right: 1.5rem;
+                width: 45px;
+                height: 45px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            :root {
+                --spacing-unit: 0.875rem;
+            }
+            
+            .main-container {
+                padding: var(--spacing-unit);
+            }
+            
+            .info-card {
+                padding: var(--spacing-unit);
+            }
+            
+            .timeline-container {
+                padding-left: 1.5rem;
+            }
+            
+            .step-number {
+                left: -1.5rem;
+                width: 2rem;
+                height: 2rem;
+            }
+        }
+        
+        @media (max-width: 320px) {
+            :root {
+                --spacing-unit: 0.5rem;
+            }
+            
+            .timeline-container {
+                padding-left: 1rem;
+            }
+            
+            .step-number {
+                left: -1rem;
+                width: 1.5rem;
+                height: 1.5rem;
+                font-size: 0.7rem;
+            }
+        }
+        
+        /* ========================================
+           ACCESSIBILITÉ
+        ======================================== */
+        *:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        @media (prefers-contrast: high) {
+            :root {
+                --primary-color: #7c92ff;
+                --light-text: #ffffff;
+            }
+            
+            .info-card,
+            .step-content,
+            .feature-item {
+                border-width: 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fond animé -->
+    <div class="background-gradient"></div>
+    
+    <!-- Barre de progression -->
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <!-- Hero Section -->
+    <header class="hero-section">
+        <div class="container">
+            <div class="hero-badge" style="font-size: 1.2rem;">
+                <i class="bi bi-book"></i>
+                <span>Cahier des charges - Projet de formation - Exercice 1</span>
+            </div>
+            
+            <div class="project-icon">💻</div>
+            
+            <h1 class="hero-title">
+                Application de gestion de produits<br>Architecture MVC PHP PDO
+            </h1>
+            
+            <p class="hero-subtitle">
+                Créez votre première application web professionnelle en respectant l'architecture MVC 
+                et les bonnes pratiques de développement. <br> Un projet complet pour valider vos compétences 
+                en développement web et vous préparer au monde professionnel.
+            </p>
+        </div>
+    </header>
+    
+    <!-- Conteneur principal -->
+    <main class="main-container">
+        
+        <!-- ====================================
+             INTRODUCTION
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-rocket-takeoff-fill"></i>
+                Introduction : Votre premier projet professionnel
+            </h2>
+            
+            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--light-text); margin-bottom: 1.5rem;">
+                Félicitations ! Vous vous apprêtez à créer votre première application web professionnelle. <br> 
+                Ce n'est pas un simple exercice, c'est un <strong>véritable projet</strong> qui pourra figurer 
+                dans votre dossier projet et impressionner les membres du jury de votre titre professionnel.
+            </p>
+            
+            <div class="alert-custom alert-success">
+                <i class="bi bi-star-fill"></i>
+                <div class="alert-custom-content">
+                    <h4>🎯 Pourquoi ce projet est important ?</h4>
+                    <p>
+                        Ce projet va vous permettre de comprendre et maîtriser l'architecture MVC 
+                        (Modèle-Vue-Contrôleur), qui est utilisée dans <strong>90% des applications 
+                        web professionnelles</strong>. <br> En réalisant ce projet, vous allez acquérir des 
+                        compétences recherchées par les entreprises et poser les fondations solides 
+                        pour tous vos futurs développements.
+                    </p>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 2rem;">
+                <i class="bi bi-lightbulb-fill"></i>
+                Ce que vous allez apprendre
+            </h3>
+            
+            <div class="features-grid">
+                <div class="feature-item">
+                    <span class="feature-icon">🏗️</span>
+                    <h4>Architecture MVC</h4>
+                    <p>Comprendre et implémenter le pattern architectural le plus utilisé</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🗄️</span>
+                    <h4>Base de données</h4>
+                    <p>Manipuler MySQL avec PDO de manière sécurisée <br> (CRUD complet)</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🎨</span>
+                    <h4>Interface utilisateur</h4>
+                    <p>Créer des interfaces modernes avec HTML5, CSS3 et Bootstrap</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">⚡</span>
+                    <h4>Interactivité</h4>
+                    <p>Ajouter de l'interactivité avec JavaScript <br> (validation, animations)</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🔒</span>
+                    <h4>Sécurité</h4>
+                    <p>Implémenter les bonnes pratiques de sécurité web <br> (injections SQL, XSS)</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">📱</span>
+                    <h4>Responsive design</h4>
+                    <p>Créer une application qui fonctionne sur tous les écrans</p>
+                </div>
+            </div>
+            
+            <div class="alert-custom" style="margin-top: 2rem;">
+                <i class="bi bi-info-circle-fill"></i>
+                <div class="alert-custom-content">
+                    <h4>💪 Travail en autonomie</h4>
+                    <p>
+                        Ce projet est conçu pour être réalisé <strong>en autonomie</strong>. Toutes les 
+                        ressources nécessaires vous seront fournies (code source complet, documentation 
+                        commentée, fichiers SQL). <br> Votre mission : comprendre, reproduire, personnaliser 
+                        et améliorer ! N'hésitez pas à demander de l'aide à votre formateur si vous 
+                        rencontrez des difficultés, mais essayez d'abord de chercher par vous-même : 
+                        c'est ainsi qu'on apprend le mieux.
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ====================================
+             STATISTIQUES DU PROJET
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-bar-chart-fill"></i>
+                Vue d'ensemble du projet
+            </h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">~8h</span>
+                    <span class="stat-label">Durée estimée</span>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-number">12</span>
+                    <span class="stat-label">Fichiers à créer</span>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-number">3</span>
+                    <span class="stat-label">Technologies</span>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-number">5</span>
+                    <span class="stat-label">Fonctionnalités</span>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ====================================
+             CONTEXTE ET OBJECTIFS
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-bullseye"></i>
+                Contexte et objectifs pédagogiques
+            </h2>
+            
+            <h3>📋 Contexte</h3>
+            <p style="color: var(--muted-text); line-height: 1.8;">
+                Vous êtes développeur web junior et vous devez créer une application de gestion de produits 
+                pour une petite entreprise. <br> L'application doit permettre de gérer un catalogue de produits 
+                avec les opérations CRUD (Create, Read, Update, Delete).
+            </p>
+            
+            <h3 style="margin-top: 2rem;">🎓 Objectifs pédagogiques</h3>
+            <ul class="custom-list">
+                <li>Comprendre et implémenter l'architecture MVC en PHP</li>
+                <li>Maîtriser les interactions avec une base de données MySQL via PDO</li>
+                <li>Créer une interface utilisateur moderne et responsive</li>
+                <li>Implémenter les opérations CRUD complètes</li>
+                <li>Appliquer les bonnes pratiques de sécurité web</li>
+                <li>Structurer et organiser un projet web professionnel</li>
+                <li>Documenter son code de manière claire et professionnelle</li>
+            </ul>
+            
+            <h3 style="margin-top: 2rem;">🎯 Compétences visées</h3>
+            <p style="color: var(--muted-text); margin-bottom: 1rem;">
+                À la fin de ce projet, vous serez capable de :
+            </p>
+            <ul class="custom-list">
+                <li><strong>Concevoir</strong> une architecture MVC claire et maintenable</li>
+                <li><strong>Développer</strong> des fonctionnalités CRUD sécurisées</li>
+                <li><strong>Manipuler</strong> une base de données avec PDO</li>
+                <li><strong>Créer</strong> des interfaces utilisateur attractives</li>
+                <li><strong>Valider</strong> et sécuriser les données utilisateur</li>
+                <li><strong>Structurer</strong> un projet professionnel</li>
+                <li><strong>Déboguer</strong> et résoudre des problèmes techniques</li>
+            </ul>
+        </section>
+        
+        <!-- ====================================
+             ARCHITECTURE MVC
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-diagram-3-fill"></i>
+                Comprendre l'architecture MVC
+            </h2>
+            
+            <p style="color: var(--muted-text); line-height: 1.8; margin-bottom: 2rem;">
+                L'architecture <strong>MVC (Modèle-Vue-Contrôleur)</strong> est un pattern de conception 
+                qui sépare votre application en trois composants distincts. Cette séparation rend votre 
+                code plus organisé, plus facile à maintenir et plus évolutif.
+            </p>
+            
+            <div class="mvc-diagram">
+                <div class="mvc-component">
+                    <h4>🎭 VUE (View)</h4>
+                    <p style="color: var(--muted-text); margin: 0;">
+                        Interface utilisateur<br>
+                        HTML, CSS, JavaScript<br>
+                        <em>Ce que l'utilisateur voit</em>
+                    </p>
+                </div>
+                
+                <div class="mvc-arrow">↕️</div>
+                
+                <div class="mvc-component">
+                    <h4>🎮 CONTRÔLEUR (Controller)</h4>
+                    <p style="color: var(--muted-text); margin: 0;">
+                        Logique métier<br>
+                        Traite les requêtes<br>
+                        <em>Chef d'orchestre</em>
+                    </p>
+                </div>
+                
+                <div class="mvc-arrow">↕️</div>
+                
+                <div class="mvc-component">
+                    <h4>🗄️ MODÈLE (Model)</h4>
+                    <p style="color: var(--muted-text); margin: 0;">
+                        Gestion des données<br>
+                        Interaction avec la BDD<br>
+                        <em>Accès aux données</em>
+                    </p>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 2rem;">🔄 Flux de données dans l'application</h3>
+            <ol class="custom-list">
+                <li>L'utilisateur interagit avec la <strong>Vue</strong> (clique sur un bouton)</li>
+                <li>La Vue envoie la requête au <strong>Contrôleur</strong></li>
+                <li>Le Contrôleur demande les données au <strong>Modèle</strong></li>
+                <li>Le Modèle interroge la <strong>base de données</strong> et retourne les données</li>
+                <li>Le Contrôleur transmet les données à la <strong>Vue</strong></li>
+                <li>La Vue affiche les données à l'<strong>utilisateur</strong></li>
+            </ol>
+            
+            <div class="alert-custom" style="margin-top: 2rem;">
+                <i class="bi bi-lightbulb-fill"></i>
+                <div class="alert-custom-content">
+                    <h4>💡 Analogie : Le restaurant</h4>
+                    <p>
+                        Imaginez un restaurant :<br>
+                        • <strong>Vue</strong> = Le menu et la salle (ce que le client voit)<br>
+                        • <strong>Contrôleur</strong> = Le serveur (prend la commande et coordonne)<br>
+                        • <strong>Modèle</strong> = La cuisine et le stock (prépare et stocke la nourriture)
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ====================================
+             SPÉCIFICATIONS FONCTIONNELLES
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-list-check"></i>
+                Spécifications fonctionnelles
+            </h2>
+            
+            <p style="color: var(--muted-text); line-height: 1.8; margin-bottom: 2rem;">
+                Voici les fonctionnalités que votre application doit proposer. Chaque fonctionnalité 
+                est classée par priorité pour vous guider dans votre développement.
+            </p>
+            
+            <h3>
+                <i class="bi bi-star-fill" style="color: var(--danger-color);"></i>
+                Fonctionnalités essentielles (obligatoires)
+            </h3>
+            
+            <ul class="checklist">
+                <li>
+                    <strong>Lister les produits</strong> : Afficher tous les produits dans un tableau 
+                    avec leur ID, nom, prix, description et date de création
+                </li>
+                <li>
+                    <strong>Créer un produit</strong> : Formulaire pour ajouter un nouveau produit 
+                    avec validation des données
+                </li>
+                <li>
+                    <strong>Modifier un produit</strong> : Formulaire pré-rempli pour modifier un 
+                    produit existant
+                </li>
+                <li>
+                    <strong>Supprimer un produit</strong> : Possibilité de supprimer un produit avec 
+                    confirmation JavaScript
+                </li>
+                <li>
+                    <strong>Validation des données</strong> : Vérifier que les champs obligatoires sont 
+                    remplis et que le prix est positif
+                </li>
+            </ul>
+            
+            <h3 style="margin-top: 2rem;">
+                <i class="bi bi-plus-circle-fill" style="color: var(--info-color);"></i>
+                Fonctionnalités optionnelles (recommandées)
+            </h3>
+            
+            <ul class="checklist">
+                <li>
+                    <strong>Recherche de produits</strong> : Barre de recherche pour filtrer les 
+                    produits par nom
+                </li>
+                <li>
+                    <strong>Messages flash</strong> : Afficher des messages de succès/erreur après 
+                    chaque action
+                </li>
+                <li>
+                    <strong>Design responsive</strong> : Interface adaptée aux mobiles et tablettes
+                </li>
+                <li>
+                    <strong>Pagination</strong> : Afficher les produits par lots de 10
+                </li>
+            </ul>
+            
+            <h3 style="margin-top: 2rem;">
+                <i class="bi bi-trophy-fill" style="color: var(--success-color);"></i>
+                Fonctionnalités bonus (pour aller plus loin)
+            </h3>
+            
+            <ul class="checklist">
+                <li>
+                    <strong>Tri des colonnes</strong> : Cliquer sur les en-têtes pour trier le tableau
+                </li>
+                <li>
+                    <strong>Upload d'images</strong> : Ajouter une photo pour chaque produit
+                </li>
+                <li>
+                    <strong>Catégories</strong> : Organiser les produits par catégories
+                </li>
+                <li>
+                    <strong>Export CSV/PDF</strong> : Exporter la liste des produits
+                </li>
+                <li>
+                    <strong>Statistiques</strong> : Afficher le nombre total de produits, prix moyen, etc.
+                </li>
+            </ul>
+        </section>
+        
+        <!-- ====================================
+             SPÉCIFICATIONS TECHNIQUES
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-gear-fill"></i>
+                Spécifications techniques
+            </h2>
+            
+            <h3>🛠️ Technologies utilisées</h3>
+            
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Technologie</th>
+                        <th>Version</th>
+                        <th>Rôle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>PHP</strong></td>
+                        <td>8.0+</td>
+                        <td>Langage backend, logique métier</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MySQL</strong></td>
+                        <td>5.7+</td>
+                        <td>Base de données relationnelle</td>
+                    </tr>
+                    <tr>
+                        <td><strong>PDO</strong></td>
+                        <td>PHP 8.0+</td>
+                        <td>Couche d'abstraction pour la BDD</td>
+                    </tr>
+                    <tr>
+                        <td><strong>HTML5</strong></td>
+                        <td>-</td>
+                        <td>Structure des pages</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CSS3</strong></td>
+                        <td>-</td>
+                        <td>Mise en forme et design</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bootstrap</strong></td>
+                        <td>5.3.0</td>
+                        <td>Framework CSS responsive</td>
+                    </tr>
+                    <tr>
+                        <td><strong>JavaScript</strong></td>
+                        <td>ES6+</td>
+                        <td>Interactivité côté client</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Font Awesome</strong></td>
+                        <td>6.4.0</td>
+                        <td>Bibliothèque d'icônes</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3 style="margin-top: 2rem;">🗄️ Base de données</h3>
+            
+            <p style="color: var(--muted-text); margin-bottom: 1rem;">
+                Votre application utilisera une base de données MySQL nommée <code>mon_app_mvc</code> 
+                avec une table <code>products</code> :
+            </p>
+            
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Colonne</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td>INT AUTO_INCREMENT PRIMARY KEY</td>
+                        <td>Identifiant unique du produit</td>
+                    </tr>
+                    <tr>
+                        <td><code>name</code></td>
+                        <td>VARCHAR(255) NOT NULL</td>
+                        <td>Nom du produit</td>
+                    </tr>
+                    <tr>
+                        <td><code>price</code></td>
+                        <td>DECIMAL(10, 2) NOT NULL</td>
+                        <td>Prix du produit (positif)</td>
+                    </tr>
+                    <tr>
+                        <td><code>description</code></td>
+                        <td>TEXT</td>
+                        <td>Description du produit (optionnelle)</td>
+                    </tr>
+                    <tr>
+                        <td><code>created_at</code></td>
+                        <td>TIMESTAMP DEFAULT CURRENT_TIMESTAMP</td>
+                        <td>Date de création automatique</td>
+                    </tr>
+                    <tr>
+                        <td><code>updated_at</code></td>
+                        <td>TIMESTAMP ON UPDATE CURRENT_TIMESTAMP</td>
+                        <td>Date de modification automatique</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3 style="margin-top: 2rem;">📁 Structure des fichiers</h3>
+            
+            <div class="file-tree">
+                <pre>
+<span class="folder">mon_app_mvc/</span>
+<div class="indent">
+<span class="folder">├── config/</span>
+<div class="indent">
+<span class="file">│   └── database.php</span>           <em>(Connexion à la base de données)</em>
+</div>
+<span class="folder">├── controllers/</span>
+<div class="indent">
+<span class="file">│   └── ProductController.php</span>  <em>(Logique métier des produits)</em>
+</div>
+<span class="folder">├── models/</span>
+<div class="indent">
+<span class="file">│   └── ProductModel.php</span>       <em>(Interactions avec la BDD)</em>
+</div>
+<span class="folder">├── views/</span>
+<div class="indent">
+<span class="folder">│   ├── layout/</span>
+<div class="indent">
+<span class="file">│   │   ├── header.php</span>        <em>(En-tête commune)</em>
+<span class="file">│   │   └── footer.php</span>        <em>(Pied de page commun)</em>
+</div>
+<span class="folder">│   └── products/</span>
+<div class="indent">
+<span class="file">│       ├── list.php</span>          <em>(Liste des produits)</em>
+<span class="file">│       ├── create.php</span>        <em>(Formulaire de création)</em>
+<span class="file">│       └── edit.php</span>          <em>(Formulaire de modification)</em>
+</div>
+</div>
+<span class="folder">├── public/</span>
+<div class="indent">
+<span class="folder">│   ├── css/</span>
+<div class="indent">
+<span class="file">│   │   └── styles.css</span>        <em>(Styles personnalisés)</em>
+</div>
+<span class="folder">│   └── js/</span>
+<div class="indent">
+<span class="file">│       └── main.js</span>           <em>(JavaScript interactif)</em>
+</div>
+</div>
+<span class="file">├── index.php</span>                      <em>(Point d'entrée de l'application)</em>
+<span class="file">└── create_products_table.sql</span>      <em>(Script SQL de création)</em>
+</div>
+</pre>
+            </div>
+            
+            <div class="alert-custom" style="margin-top: 2rem;">
+                <i class="bi bi-info-circle-fill"></i>
+                <div class="alert-custom-content">
+                    <h4>📝 Convention de nommage</h4>
+                    <p>
+                        • <strong>Fichiers PHP</strong> : PascalCase pour les classes (ProductController.php)<br>
+                        • <strong>Fichiers views</strong> : snake_case en minuscules (list.php, create.php)<br>
+                        • <strong>Variables</strong> : camelCase ($productModel, $userName)<br>
+                        • <strong>Constantes</strong> : SCREAMING_SNAKE_CASE (DB_HOST, DB_NAME)
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ====================================
+             ÉTAPES DE RÉALISATION
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-ladder"></i>
+                Étapes de réalisation recommandées
+            </h2>
+            
+            <p style="color: var(--muted-text); line-height: 1.8; margin-bottom: 2rem;">
+                Suivez ces étapes dans l'ordre pour construire votre application progressivement. 
+                Chaque étape s'appuie sur la précédente. Prenez le temps de bien comprendre chaque 
+                partie avant de passer à la suivante.
+            </p>
+            
+            <div class="timeline-container">
+                <!-- Étape 1 -->
+                <div class="timeline-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3 class="step-title">
+                            <i class="bi bi-folder-plus"></i>
+                            Créer la structure du projet
+                        </h3>
+                        <span class="badge-custom badge-essential">Essentiel</span>
+                        <p style="color: var(--muted-text); margin-top: 1rem;">
+                            Créez tous les dossiers et fichiers vides selon la structure indiquée. 
+                            Cette organisation est cruciale pour un projet MVC bien structuré.
+                        </p>
+                        <ul class="custom-list" style="margin-top: 1rem;">
+                            <li>Créer le dossier racine <code>mon_app_mvc</code></li>
+                            <li>Créer les sous-dossiers : config/, controllers/, models/, views/, public/</li>
+                            <li>Créer les fichiers PHP vides dans chaque dossier</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Étape 2 -->
+                <div class="timeline-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3 class="step-title">
+                            <i class="bi bi-database-add"></i>
+                            Créer la base de données
+                        </h3>
+                        <span class="badge-custom badge-essential">Essentiel</span>
+                        <p style="color: var(--muted-text); margin-top: 1rem;">
+                            Ouvrez phpMyAdmin et exécutez le script SQL fourni pour créer la base 
+                            de données et la table products avec quelques données de test.
+                        </p>
+                        <ul class="custom-list" style="margin-top: 1rem;">
+                            <li>Ouvrir phpMyAdmin (via Laragon)</li>
+                            <li>Créer une nouvelle base de données <code>mon_app_mvc</code></li>
+                            <li>Exécuter le fichier <code>create_products_table.sql</code></li>
+                            <li>Vérifier que la table et les données sont créées</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Étape 3 -->
+                <div class="timeline-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3 class="step-title">
+                            <i class="bi bi-plugin"></i>
+                            Coder la classe Database
+                        </h3>
+                        <span class="badge-custom badge-essential">Essentiel</span>
+                        <p style="color: var(--muted-text); margin-top: 1rem;">
+                            Créez la classe qui gère la connexion à la base de données. Cette classe 
+                            sera utilisée par tous vos modèles pour interagir avec MySQL.
+                        </p>
+                        <ul class="custom-list" style="margin-top: 1rem;">
+                            <li>Ouvrir <code>config/database.php</code></li>
+                            <li>Coder la connexion PDO à la base de données</li>
+                            <li>Comprendre le rôle de PDO et les paramètres de connexion</li>
+                            <li>Tester la connexion en créant une instance</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Étape 4 -->
+                <div class="timeline-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3 class="step-title">
+                            <i class="bi bi-box"></i>
+                            Développer le modèle ProductModel
+                        </h3>
+                        <span class="badge-custom badge-essential">Essentiel</span>
+                        <p style="color: var(--muted-text); margin-top: 1rem;">
+                            Le modèle contient toutes les méthodes pour interagir avec la table products : 
+                            lire, créer, modifier, supprimer, rechercher.
+                        </p>
+                        <ul class="custom-list" style="margin-top: 1rem;">
+                            <li>Coder la méthode <code>getAll()</code> pour récupérer tous les produits</li>
+                            <li>Coder la méthode <code>getById($id)</code> pour un produit spécifique</li>
+                            <li>Coder la méthode <code>create($data)</code> pour insérer un produit</li>
+                            <li>Coder la méthode <code>update($id, $data)</code> pour modifier</li>
+                            <li>Coder la méthode <code>delete($id)</code> pour supprimer</li>
+                            <li>Ajouter la validation des données</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Étape 5 -->
+                <div class="timeline-step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h3 class="step-title">
+                            <i class="bi bi-controller"></i>
+                            Créer le contrôleur ProductController
+                        </h3>
+                        <span class="badge-custom badge-essential">Essentiel</span>
+                        <p style="color: var(--muted-text); margin-top: 1rem;">
+                            Le contrôleur fait le lien entre le modèle et les vues. Il reçoit les 
+                            requêtes, appelle le modèle, et charge les vues appropriées.
+                        </p>
+                        <ul class="custom-list" style="margin-top: 1rem;">
+                            <li>Coder la méthode <code>index()</code> pour afficher la liste</li>
+                            <li>Coder la méthode <code>create()</code> pour le formulaire de création</li>
+                            <li>Coder la méthode <code>store()</code> pour enregistrer un nouveau produit</li>
+                            <li>Coder la méthode <code>edit($id)</code> pour le formulaire de modification</li>
+                            <li>Coder la méthode <code>update()</code> pour sauvegarder les modifications</li>
+                            <li>Coder la méthode <code>delete($id)</code> pour supprimer</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Étape 6 -->
+                <div class="timeline-step">
+                    <div class="step-number">6</div>
+                    <div class="step-content">
+                        <h3 class="step-title">
+                            <i class="bi bi-layout-text-window-reverse"></i>
+                            Créer les vues (interfaces)
+                        </h3>
+                        <span class="badge-custom badge-essential">Essentiel</span>
+                        <p style="color: var(--muted-text); margin-top: 1rem;">
+                            Les vues affichent les données et les formulaires. Créez d'abord le layout 
+                            commun (header/footer), puis les pages spécifiques.
+                        </p>
+                        <ul class="custom-list" style="margin-top: 1rem;">
+                            <li>Créer <code>header.php</code> avec la navigation et Bootstrap</li>
+                            <li>Créer <code>footer.php</code> avec le pied de page</li>
+                            <li>Créer <code>list.php</code> pour afficher le tableau de produits</li>
+                            <li>Créer <code>create.php</code> avec le formulaire d'ajout</li>
+                            <li>Créer <code>edit.php</code> avec le formulaire de modification</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Étape 7 -->
+                <div class="timeline-step">
+                    <div class="step-number">7</div>
+                    <div class="step-content">
+                        <h3 class="step-title">
+                            <i class="bi bi-router"></i>
+                            Coder le routeur (index.php)
+                        </h3>
+                        <span class="badge-custom badge-essential">Essentiel</span>
+                        <p style="color: var(--muted-text); margin-top: 1rem;">
+                            Le fichier index.php est le point d'entrée qui dirige toutes les requêtes 
+                            vers les bonnes méthodes du contrôleur.
+                        </p>
+                        <ul class="custom-list" style="margin-top: 1rem;">
+                            <li>Inclure les fichiers nécessaires (Database, Model, Controller)</li>
+                            <li>Récupérer le paramètre <code>action</code> de l'URL</li>
+                            <li>Créer une structure switch/case pour router vers les bonnes méthodes</li>
+                            <li>Tester chaque route (list, create, store, edit, update, delete)</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Étape 8 -->
+                <div class="timeline-step">
+                    <div class="step-number">8</div>
+                    <div class="step-content">
+                        <h3 class="step-title">
+                            <i class="bi bi-palette-fill"></i>
+                            Styliser avec CSS et Bootstrap
+                        </h3>
+                        <span class="badge-custom badge-important">Important</span>
+                        <p style="color: var(--muted-text); margin-top: 1rem;">
+                            Rendez votre application visuellement attractive avec le CSS fourni. 
+                            Bootstrap est déjà inclus pour la structure responsive.
+                        </p>
+                        <ul class="custom-list" style="margin-top: 1rem;">
+                            <li>Copier le fichier <code>styles.css</code> dans public/css/</li>
+                            <li>Vérifier que le lien CSS est dans header.php</li>
+                            <li>Tester le responsive design sur mobile</li>
+                            <li>Personnaliser les couleurs si vous le souhaitez</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Étape 9 -->
+                <div class="timeline-step">
+                    <div class="step-number">9</div>
+                    <div class="step-content">
+                        <h3 class="step-title">
+                            <i class="bi bi-lightning-fill"></i>
+                            Ajouter l'interactivité JavaScript
+                        </h3>
+                        <span class="badge-custom badge-optional">Optionnel</span>
+                        <p style="color: var(--muted-text); margin-top: 1rem;">
+                            JavaScript améliore l'expérience utilisateur avec des validations côté 
+                            client, des confirmations de suppression, et des animations.
+                        </p>
+                        <ul class="custom-list" style="margin-top: 1rem;">
+                            <li>Copier le fichier <code>main.js</code> dans public/js/</li>
+                            <li>Vérifier que le script est inclus dans footer.php</li>
+                            <li>Tester les confirmations de suppression</li>
+                            <li>Tester la validation du formulaire</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Étape 10 -->
+                <div class="timeline-step">
+                    <div class="step-number">10</div>
+                    <div class="step-content">
+                        <h3 class="step-title">
+                            <i class="bi bi-bug-fill"></i>
+                            Tests et débogage
+                        </h3>
+                        <span class="badge-custom badge-essential">Essentiel</span>
+                        <p style="color: var(--muted-text); margin-top: 1rem;">
+                            Testez minutieusement chaque fonctionnalité pour vous assurer que tout 
+                            fonctionne correctement et sans erreur.
+                        </p>
+                        <ul class="custom-list" style="margin-top: 1rem;">
+                            <li>Tester l'affichage de la liste de produits</li>
+                            <li>Tester la création d'un nouveau produit</li>
+                            <li>Tester la modification d'un produit existant</li>
+                            <li>Tester la suppression d'un produit</li>
+                            <li>Tester la validation (champs vides, prix négatif)</li>
+                            <li>Tester sur différents navigateurs</li>
+                            <li>Vérifier la console pour les erreurs JavaScript</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ====================================
+             RESSOURCES FOURNIES
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-box-seam-fill"></i>
+                Ressources fournies en fin de réalisation
+            </h2>
+            
+            <p style="color: var(--muted-text); line-height: 1.8; margin-bottom: 2rem;">
+                Tous les fichiers nécessaires à la réalisation de ce projet vous seront fournis à la fin. <br> 
+                Chaque fichier sera <strong>entièrement commenté</strong> pour vous aider à comprendre 
+                le code ligne par ligne.
+            </p>
+            
+            <div class="features-grid">
+                <div class="feature-item">
+                    <span class="feature-icon">🗄️</span>
+                    <h4>database.php</h4>
+                    <p>Classe de connexion PDO avec explications détaillées</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">📦</span>
+                    <h4>ProductModel.php</h4>
+                    <p>Modèle complet avec toutes les requêtes SQL</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🎮</span>
+                    <h4>ProductController.php</h4>
+                    <p>Contrôleur avec toute la logique métier</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🌐</span>
+                    <h4>Fichiers de vues</h4>
+                    <p>Header, footer, list, create, edit avec Bootstrap</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🎨</span>
+                    <h4>styles.css</h4>
+                    <p>CSS complet avec design moderne et responsive</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">⚡</span>
+                    <h4>main.js</h4>
+                    <p>JavaScript pour validation et interactivité</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">💾</span>
+                    <h4>create_products_table.sql</h4>
+                    <p>Script SQL pour créer la base de données</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🚦</span>
+                    <h4>index.php</h4>
+                    <p>Routeur principal de l'application</p>
+                </div>
+            </div>
+            
+            <div class="alert-custom" style="margin-top: 2rem;">
+                <i class="bi bi-download"></i>
+                <div class="alert-custom-content">
+                    <h4>📥 Comment utiliser les ressources ?</h4>
+                    <p>
+                        1. <strong>Lisez d'abord</strong> les commentaires de chaque fichier pour comprendre<br>
+                        2. <strong>Recopiez</strong> le code dans vos propres fichiers (ne faites pas de copier-coller aveugle)<br>
+                        3. <strong>Expérimentez</strong> : modifiez des valeurs, ajoutez des fonctionnalités<br>
+                        4. <strong>Déboguez</strong> : si ça ne marche pas, comparez avec le fichier source
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ====================================
+             CRITÈRES DE VALIDATION
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-clipboard-check-fill"></i>
+                Critères de validation du projet
+            </h2>
+            
+            <p style="color: var(--muted-text); line-height: 1.8; margin-bottom: 2rem;">
+                Votre projet sera considéré comme réussi s'il respecte les critères suivants. 
+                Utilisez cette liste comme checklist pour valider votre travail.
+            </p>
+            
+            <h3>✅ Fonctionnalités</h3>
+            <ul class="checklist">
+                <li>L'application affiche correctement la liste des produits</li>
+                <li>Il est possible d'ajouter un nouveau produit</li>
+                <li>Il est possible de modifier un produit existant</li>
+                <li>Il est possible de supprimer un produit</li>
+                <li>La recherche fonctionne et filtre les produits par nom</li>
+                <li>Les messages de succès/erreur s'affichent après chaque action</li>
+            </ul>
+            
+            <h3 style="margin-top: 2rem;">✅ Architecture et code</h3>
+            <ul class="checklist">
+                <li>L'architecture MVC est correctement respectée</li>
+                <li>Le code est bien organisé dans les bons dossiers</li>
+                <li>Les noms de fichiers et classes suivent les conventions</li>
+                <li>Le code est commenté de manière claire</li>
+                <li>Aucune erreur PHP n'apparaît à l'exécution</li>
+                <li>Les requêtes SQL utilisent des requêtes préparées (sécurité)</li>
+            </ul>
+            
+            <h3 style="margin-top: 2rem;">✅ Interface utilisateur</h3>
+            <ul class="checklist">
+                <li>L'interface est agréable visuellement</li>
+                <li>Le site est responsive (fonctionne sur mobile)</li>
+                <li>Les formulaires sont clairs et ergonomiques</li>
+                <li>Les boutons ont des icônes et sont compréhensibles</li>
+                <li>Les messages d'erreur sont explicites</li>
+            </ul>
+            
+            <h3 style="margin-top: 2rem;">✅ Sécurité et validation</h3>
+            <ul class="checklist">
+                <li>Les données utilisateur sont validées (nom, prix)</li>
+                <li>Les sorties HTML utilisent htmlspecialchars() (protection XSS)</li>
+                <li>Les requêtes SQL sont préparées (protection injection SQL)</li>
+                <li>La suppression demande une confirmation</li>
+            </ul>
+            
+            <div class="alert-custom alert-success" style="margin-top: 2rem;">
+                <i class="bi bi-trophy-fill"></i>
+                <div class="alert-custom-content">
+                    <h4>🏆 Bonus : Aller au-delà</h4>
+                    <p>
+                        Si vous terminez rapidement et que vous voulez vous démarquer, ajoutez des 
+                        fonctionnalités bonus : tri des colonnes, pagination, upload d'images, 
+                        statistiques, export CSV... Soyez créatif !
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ====================================
+             CONSEILS ET BONNES PRATIQUES
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-lightbulb-fill"></i>
+                Conseils et bonnes pratiques
+            </h2>
+            
+            <h3>💡 Conseils généraux</h3>
+            <ul class="custom-list">
+                <li>
+                    <strong>Avancez progressivement</strong> : Ne cherchez pas à tout faire d'un coup. 
+                    Testez chaque partie avant de passer à la suivante.
+                </li>
+                <li>
+                    <strong>Lisez les commentaires</strong> : Tous les fichiers fournis sont commentés 
+                    ligne par ligne. Prenez le temps de les lire et de les comprendre.
+                </li>
+                <li>
+                    <strong>Testez régulièrement</strong> : Après chaque modification, testez que 
+                    votre application fonctionne toujours.
+                </li>
+                <li>
+                    <strong>Utilisez les outils de développement</strong> : La console JavaScript 
+                    (F12) et les messages d'erreur PHP sont vos amis !
+                </li>
+                <li>
+                    <strong>N'ayez pas peur des erreurs</strong> : C'est en faisant des erreurs qu'on 
+                    apprend. Lisez les messages d'erreur, ils vous donnent souvent la solution.
+                </li>
+            </ul>
+            
+            <h3 style="margin-top: 2rem;">🎯 Méthode de travail recommandée</h3>
+            <ol class="custom-list">
+                <li>
+                    <strong>Jour 1</strong> : Comprendre l'architecture MVC, créer la structure, 
+                    installer la base de données
+                </li>
+                <li>
+                    <strong>Jour 2</strong> : Coder Database.php et ProductModel.php, tester les 
+                    requêtes
+                </li>
+                <li>
+                    <strong>Jour 3</strong> : Développer ProductController.php et index.php (routeur)
+                </li>
+                <li>
+                    <strong>Jour 4</strong> : Créer toutes les vues (header, footer, list, create, edit)
+                </li>
+                <li>
+                    <strong>Jour 5</strong> : Ajouter le CSS, le JavaScript, tester et déboguer
+                </li>
+            </ol>
+            
+            <h3 style="margin-top: 2rem;">🐛 Comment déboguer ?</h3>
+            <ul class="custom-list">
+                <li>
+                    Utilisez <code>var_dump($variable);</code> pour afficher le contenu d'une variable
+                </li>
+                <li>
+                    Utilisez <code>die("Point d'arrêt");</code> pour arrêter l'exécution et voir 
+                    où le code s'arrête
+                </li>
+                <li>
+                    Lisez attentivement les messages d'erreur PHP : ils indiquent le fichier et 
+                    la ligne du problème
+                </li>
+                <li>
+                    Vérifiez la console JavaScript (F12) pour les erreurs côté client
+                </li>
+                <li>
+                    Testez vos requêtes SQL directement dans phpMyAdmin avant de les mettre dans le code
+                </li>
+            </ul>
+            
+            <div class="alert-custom alert-warning">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div class="alert-custom-content">
+                    <h4>⚠️ Pièges courants à éviter</h4>
+                    <p>
+                        • Oublier de démarrer Laragon (Apache + MySQL)<br>
+                        • Mauvais nom de base de données dans database.php<br>
+                        • Oubli du <code>?></code> à la fin des fichiers PHP<br>
+                        • Oubli de l'attribut <code>action</code> dans les formulaires<br>
+                        • Ne pas utiliser htmlspecialchars() pour afficher les données<br>
+                        • Ne pas tester après chaque modification
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ====================================
+             ALLER PLUS LOIN
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-rocket-takeoff"></i>
+                Pour aller plus loin (optionnel)
+            </h2>
+            
+            <p style="color: var(--muted-text); line-height: 1.8; margin-bottom: 2rem;">
+                Une fois votre application de base terminée et fonctionnelle, vous pouvez l'enrichir 
+                avec ces fonctionnalités avancées. Ce sont d'excellents exercices pour approfondir 
+                vos compétences !
+            </p>
+            
+            <div class="features-grid">
+                <div class="feature-item">
+                    <span class="feature-icon">📸</span>
+                    <h4>Upload d'images</h4>
+                    <p>Permettre l'ajout d'une photo pour chaque produit</p>
+                    <span class="badge-custom badge-bonus">Bonus</span>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🏷️</span>
+                    <h4>Catégories</h4>
+                    <p>Ajouter une table categories et lier les produits</p>
+                    <span class="badge-custom badge-bonus">Bonus</span>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">📊</span>
+                    <h4>Statistiques</h4>
+                    <p>Afficher le nombre de produits, prix moyen, total</p>
+                    <span class="badge-custom badge-bonus">Bonus</span>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🔀</span>
+                    <h4>Tri des colonnes</h4>
+                    <p>Cliquer sur les en-têtes pour trier le tableau</p>
+                    <span class="badge-custom badge-bonus">Bonus</span>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">📄</span>
+                    <h4>Pagination</h4>
+                    <p>Afficher les produits page par page (10 par page)</p>
+                    <span class="badge-custom badge-bonus">Bonus</span>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">📥</span>
+                    <h4>Export CSV/PDF</h4>
+                    <p>Exporter la liste des produits dans différents formats</p>
+                    <span class="badge-custom badge-bonus">Bonus</span>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">📤</span>
+                    <h4>Import CSV</h4>
+                    <p>Importer des produits</p>
+                    <span class="badge-custom badge-bonus">Bonus</span>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">📱</span>
+                    <h4>API REST</h4>
+                    <p>Transformer l'application en API JSON</p>
+                    <span class="badge-custom badge-bonus">Bonus</span>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ====================================
+             RESSOURCES COMPLÉMENTAIRES
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-bookmark-star-fill"></i>
+                Ressources complémentaires
+            </h2>
+            
+            <p style="color: var(--muted-text); line-height: 1.8; margin-bottom: 1.5rem;">
+                Si vous souhaitez approfondir certains concepts, voici quelques ressources utiles :
+            </p>
+            
+            <h3>📚 Documentation officielle</h3>
+            <ul class="custom-list">
+                <li><strong>PHP</strong> : <a href="https://www.php.net/manual/fr/" target="_blank" style="color: var(--primary-color);">php.net/manual/fr</a></li>
+                <li><strong>PDO</strong> : <a href="https://www.php.net/manual/fr/book.pdo.php" target="_blank" style="color: var(--primary-color);">php.net/manual/fr/book.pdo.php</a></li>
+                <li><strong>MySQL</strong> : <a href="https://dev.mysql.com/doc/" target="_blank" style="color: var(--primary-color);">dev.mysql.com/doc</a></li>
+                <li><strong>Bootstrap</strong> : <a href="https://getbootstrap.com/docs/5.3/" target="_blank" style="color: var(--primary-color);">getbootstrap.com/docs</a></li>
+            </ul>
+            
+            <h3 style="margin-top: 2rem;">🎥 Tutoriels vidéo</h3>
+            <ul class="custom-list">
+                <li>YouTube : Recherchez "PHP MVC tutoriel français"</li>
+                <li>YouTube : "PDO PHP tutoriel complet"</li>
+                <li>YouTube : "Bootstrap 5 tutorial français"</li>
+            </ul>
+            
+            <h3 style="margin-top: 2rem;">💬 Communautés</h3>
+            <ul class="custom-list">
+                <li><strong>Stack Overflow</strong> : Pour poser des questions techniques</li>
+                <li><strong>Discord MODE 83</strong> : Entraide entre stagiaires</li>
+                <li><strong>OpenClassrooms</strong> : Forums et cours gratuits</li>
+            </ul>
+        </section>
+        
+        <!-- ====================================
+             CONCLUSION
+             ==================================== -->
+        <section class="info-card">
+            <h2>
+                <i class="bi bi-flag-fill"></i>
+                Conclusion : Vous êtes prêt(e) !
+            </h2>
+            
+            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--light-text); margin-bottom: 1.5rem;">
+                Vous avez maintenant entre les mains tout ce dont vous avez besoin pour créer votre 
+                première application MVC professionnelle. <br> Ce projet peut paraître intimidant au premier 
+                abord, mais rappelez-vous : <strong>chaque grand développeur a commencé exactement 
+                où vous êtes maintenant</strong>.
+            </p>
+            
+            <div class="alert-custom alert-success">
+                <i class="bi bi-heart-fill"></i>
+                <div class="alert-custom-content">
+                    <h4>💖 Croyez en vous !</h4>
+                    <p>
+                        Vous avez déjà acquis les bases nécessaires pendant votre formation. <br> Ce projet 
+                        est l'occasion de mettre en pratique tout ce que vous avez appris et de prouver, 
+                        à vous-même d'abord, que vous êtes capable de créer quelque chose de concret et 
+                        de fonctionnel. <br> <strong>Vous en êtes capable !</strong>
+                    </p>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 2rem;">
+                <i class="bi bi-star-fill"></i>
+                Les clés de la réussite
+            </h3>
+            
+            <div class="features-grid">
+                <div class="feature-item">
+                    <span class="feature-icon">🐢</span>
+                    <h4>Patience</h4>
+                    <p>Rome ne s'est pas faite en un jour. Avancez étape par étape.</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">💪</span>
+                    <h4>Persévérance</h4>
+                    <p>Les erreurs font partie de l'apprentissage. Ne vous découragez pas.</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🔍</span>
+                    <h4>Curiosité</h4>
+                    <p>Posez-vous des questions, explorez, expérimentez !</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🤝</span>
+                    <h4>Entraide</h4>
+                    <p>N'hésitez pas à demander de l'aide à votre formateur et à vos pairs.</p>
+                </div>
+            </div>
+            
+            <div class="alert-custom" style="margin-top: 2rem;">
+                <i class="bi bi-trophy-fill"></i>
+                <div class="alert-custom-content">
+                    <h4>🎯 Objectif final</h4>
+                    <p>
+                        À la fin de ce projet, vous aurez créé une <strong>application web complète</strong> 
+                        que vous pourrez montrer fièrement devant un jury ou lors d'entretiens d'embauche. <br> Vous aurez prouvé 
+                        que vous maîtrisez l'architecture MVC, PHP, MySQL, et les bonnes pratiques de 
+                        développement web. <br> C'est un accomplissement majeur !
+                    </p>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 2rem; text-align: center; font-size: 1.5rem; color: var(--primary-color);">
+                🚀 Alors, prêt(e) à coder votre première application MVC ?
+            </h3>
+            
+            <p style="text-align: center; font-size: 1.2rem; margin-top: 1.5rem; color: var(--light-text);">
+                <strong>Bon courage et surtout... amusez-vous bien ! 🎉</strong>
+            </p>
+            
+            <div style="text-align: center; margin-top: 2rem; padding: 2rem; background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%); border-radius: var(--border-radius);">
+                <p style="font-size: 2rem; margin: 0;">💻 🎨 ⚡ 🚀</p>
+                <p style="font-size: 1.3rem; font-weight: 600; margin-top: 1rem; color: var(--primary-color);">
+                    Happy Coding !
+                </p>
+                <p style="color: var(--muted-text); margin-top: 0.5rem;">
+                    — L'équipe pédagogique de MODE 83
+                </p>
+            </div>
+        </section>
+        
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>
+                <strong>MODE 83</strong> - Centre de formation numérique à Draguignan<br>
+                Formation Développeur Web et Web Mobile (DWWM)
+            </p>
+            
+            <p style="margin-top: 1.5rem; font-size: 0.875rem; color: var(--muted-text);">
+                © 2025 MODE 83 | Tous droits réservés<br>
+                <em>Document pédagogique - Usage strictement réservé aux stagiaires de MODE 83</em>
+            </p>
+        </div>
+    </footer>
+    
+    <!-- Bouton retour en haut -->
+    <button class="scroll-to-top" id="scrollToTop" aria-label="Retour en haut">
+        <i class="bi bi-arrow-up"></i>
+    </button>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Scripts personnalisés -->
+    <script>
+        // Gestion du scroll et barre de progression
+        window.addEventListener('scroll', function() {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrollPercentage = (scrollTop / scrollHeight) * 100;
+            
+            document.getElementById('progressBar').style.width = scrollPercentage + '%';
+            
+            const scrollToTopBtn = document.getElementById('scrollToTop');
+            if (scrollTop > 300) {
+                scrollToTopBtn.classList.add('visible');
+            } else {
+                scrollToTopBtn.classList.remove('visible');
+            }
+        });
+        
+        // Bouton retour en haut
+        document.getElementById('scrollToTop').addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // Checklist interactive
+        document.querySelectorAll('.checklist li').forEach(function(item) {
+            item.addEventListener('click', function() {
+                this.classList.toggle('checked');
+            });
+        });
+        
+        // Animation au scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.timeline-step, .info-card, .feature-item').forEach(function(el) {
+            observer.observe(el);
+        });
+        
+        // Message de bienvenue dans la console
+        console.log('%c🎓 Cahier des Charges - Application MVC PHP PDO ', 
+                   'background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 10px 20px; font-size: 16px; font-weight: bold; border-radius: 8px;');
+        console.log('%c📚 MODE 83 - Formation DWWM', 
+                   'color: #667eea; font-size: 12px; font-weight: bold;');
+        console.log('%cBon courage pour votre projet ! 🚀', 
+                   'color: #764ba2; font-size: 12px; font-weight: bold;');
+    </script>
+</body>
+</html>
